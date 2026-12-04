@@ -1,338 +1,433 @@
-SKIMMR - AI-Powered Document Intelligence
-Ask questions. Explore ideas. Get answers grounded in your PDFs.
+# SKIMMR — AI-Powered Document Intelligence
 
-SKIMMR is a desktop-based document intelligence application that uses
-Retrieval-Augmented Generation (RAG) to help users interact with PDF
-documents through natural-language questions. Instead of manually
-searching through pages, users can add documents, ask questions, and
-receive AI-generated responses supported by relevant document excerpts
-and source references.
+**Ask questions. Explore ideas. Get answers grounded in your PDFs.**
 
-The application combines a Python desktop interface with document
-processing, semantic search, vector storage, and a large language model.
-Table of Contents
-- Overview
-- The Problem
-- Key Features
-- How SKIMMR Works
-- Technology Stack
-- Project Structure
-- Requirements
-- Installation
-- Configuration
-- Run the Application
-- Using SKIMMR
-- Example Questions
-- Limitations
-- Future Improvements
-- Security and Privacy
-- Contributing
-- License
-Overview
-Reading and extracting information from lengthy documents can be
-time-consuming. SKIMMR aims to make this process more interactive by
-allowing users to ask questions in natural language and retrieve
-information relevant to the contents of their PDFs.
+SKIMMR is a desktop-based document intelligence application that uses **Retrieval-Augmented Generation (RAG)** to help users interact with PDF documents through natural-language questions.
 
-The application follows a RAG workflow:
-1. A user adds one or more supported PDF documents.
-2. SKIMMR extracts their text and divides it into smaller chunks.
-3. An embedding model converts the chunks into numerical
-   representations.
-4. ChromaDB stores the vectors for semantic retrieval.
-5. When a user asks a question, SKIMMR retrieves relevant chunks.
-6. The retrieved context is sent to the configured Gemini model.
-7. The model generates an answer grounded in the retrieved document
-   content.
-8. SKIMMR displays the response and its available source references.
-Important: SKIMMR is designed to answer from the document content
-made available to its retrieval pipeline. It is not a general-purpose
-search engine and should not be treated as a substitute for checking the
-original source.
-The Problem
-Working with PDFs often involves:
-- Searching through many pages to find a particular detail.
-- Re-reading sections to understand a topic.
-- Manually collecting key information.
-- Switching between documents to compare relevant material.
-SKIMMR provides a conversational interface over PDF content to make
-document exploration faster and more convenient.
-Key Features
-PDF document management
-- Add PDF documents to the application.
+Instead of manually searching through pages, users can upload documents, ask questions, explore important information, and receive AI-generated responses supported by relevant document excerpts and source references.
+
+SKIMMR combines Python, LangChain, Gemini AI, Hugging Face embeddings, ChromaDB, and CustomTkinter to create an interactive document-question-answering experience.
+
+---
+
+## 1. Project Overview
+
+Reading and extracting information from lengthy PDF documents can be time-consuming. Finding specific information often requires manually searching multiple pages and repeatedly reviewing sections.
+
+SKIMMR aims to simplify this process by allowing users to communicate with their documents through natural language.
+
+The application follows a Retrieval-Augmented Generation (RAG) approach:
+
+1. Users upload one or more PDF documents.
+2. The application extracts text from the documents.
+3. Extracted text is divided into smaller chunks.
+4. An embedding model converts these chunks into numerical vectors.
+5. ChromaDB stores the document embeddings.
+6. When a user asks a question, relevant document chunks are retrieved.
+7. Retrieved content is provided to the Gemini language model.
+8. The model generates an answer based on the retrieved context.
+9. The application displays the answer along with available source references.
+
+## 2. Problem Statement
+
+Traditional PDF reading and searching methods can become inefficient when working with lengthy documents.
+
+Common challenges include:
+
+- Finding specific information across multiple pages.
+- Understanding lengthy technical documents.
+- Extracting important points manually.
+- Identifying key topics and concepts.
+- Repeatedly searching through documents for answers.
+
+SKIMMR addresses these challenges through an AI-powered document interaction system that makes information retrieval more convenient and interactive.
+
+## 3. Key Features
+
+### PDF Document Management
+- Upload PDF documents.
 - Work with multiple documents in the same session.
-- View document information such as file name, size, page count, and
-  processing status.
-- Remove documents and rebuild the retrieval index when needed.
-- Receive user-facing feedback when a PDF cannot be processed.
-AI-powered document Q&A
-- Ask questions in natural language.
-- Retrieve semantically relevant document passages.
-- Generate responses using the configured Gemini model.
-- Display source information associated with retrieved passages.
-- Use recent conversation context to help interpret follow-up
-  questions.
-Document insights
-The interface provides shortcuts for common document-exploration tasks,
-including: - Summarising relevant document content. - Extracting key
-points. - Identifying important topics. - Generating frequently asked
-questions. - Extracting action items. - Generating keywords.
+- View document details such as filename, size, page count, and processing status.
+- Remove documents when they are no longer required.
+- Rebuild the document index when necessary.
+- Display helpful feedback when a PDF cannot be processed.
 
-The quality and coverage of these insight actions depend on the context
-retrieved for the request. They should not be interpreted as guaranteed
-exhaustive analysis of every page in a PDF.
-Desktop interface
-- Dark-themed CustomTkinter interface.
-- Dedicated navigation areas for Home, Documents, Chat, Insights, and
-  Settings.
-- Chat interface with loading and response states.
-- Source cards for inspecting retrieved material.
+### AI-Powered Document Question Answering
+- Ask questions using natural language.
+- Retrieve relevant information using semantic similarity.
+- Generate answers using the Gemini language model.
+- Display source information associated with retrieved content.
+- Support contextual follow-up questions using recent chat history.
+
+### Document Insights
+
+SKIMMR provides shortcuts for common document-exploration tasks:
+
+- Summarise relevant document content.
+- Extract key points.
+- Identify important topics.
+- Generate frequently asked questions.
+- Extract action items.
+- Generate keywords.
+
+**Note:** The coverage of these insight features depends on the document context retrieved for a request. A retrieved-context summary should not be considered an exhaustive summary of every page in a long PDF.
+
+### Interactive Desktop Interface
+- Dark-themed graphical interface.
+- Built using CustomTkinter.
+- Dedicated Home, Documents, Chat, Insights, and Settings sections.
+- Interactive chat interface.
+- Loading and processing indicators.
+- Source cards for inspecting retrieved information.
 - Chat history controls.
 - Adjustable text-size settings.
-Processing and retrieval
-- Text extraction from PDF files.
-- Text chunking for retrieval.
-- Sentence-transformer embeddings.
-- ChromaDB vector storage.
-- Cached embedding-model initialization during the application
-  session.
-- Separate vector collections for index builds to help prevent results
-  from older document sets from leaking into a newly built index.
-How SKIMMR Works
-SKIMMR uses Retrieval-Augmented Generation (RAG). RAG combines
-information retrieval with language generation. Rather than asking a
-language model to answer using only its general training, the
-application first searches the supplied documents for relevant content
-and then provides that content as context for answer generation.
-                  USER
+
+### Intelligent Document Processing
+- PDF text extraction.
+- Text chunking.
+- Semantic embeddings.
+- Vector-based document retrieval.
+- ChromaDB integration.
+- Cached embedding-model initialization.
+- Separate vector collections for index builds to help avoid retrieving stale document data.
+
+---
+
+## 4. Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Core programming language |
+| CustomTkinter | Desktop graphical user interface |
+| LangChain | RAG and document-processing framework |
+| Google Gemini API | AI-powered answer generation |
+| Hugging Face | Embedding model integration |
+| Sentence Transformers | Text embedding generation |
+| all-MiniLM-L6-v2 | Semantic embedding model |
+| ChromaDB | Vector database |
+| PyPDF / pypdf | PDF text extraction |
+| python-dotenv | Environment variable management |
+| pytest | Testing framework |
+
+---
+
+## 5. System Architecture
+
+SKIMMR uses Retrieval-Augmented Generation (RAG), which combines information retrieval with large language models.
+
+### RAG Workflow
+
+```text
+                 USER
                    |
                    v
-          Add PDF document(s)
+             Upload PDFs
                    |
                    v
-            PDF text extraction
+           PDF Text Extraction
                    |
                    v
-             Text chunking
+              Text Chunking
                    |
                    v
-          Embedding generation
+          Embedding Generation
                    |
                    v
-             ChromaDB store
+              ChromaDB
                    |
-                   |  User asks a question
-                   v
-          Question interpretation
                    |
-                   v
-          Semantic retrieval
+             User Question
                    |
                    v
-       Relevant document passages
+         Question Interpretation
+                   |
+                   v
+          Semantic Retrieval
+                   |
+                   v
+       Relevant Document Chunks
                    |
                    v
              Gemini LLM
                    |
                    v
-       Answer + source references
+          Answer Generation
                    |
                    v
-             SKIMMR GUI
-Main RAG components
-  Component                           Responsibility
-  PDF loader                          Extracts text and page metadata
-from PDF files.
+       Answer + Source References
+                   |
+                   v
+              SKIMMR GUI
+```
 
-  Text splitter                       Divides extracted text into smaller
-chunks for retrieval.
+### Main Components
 
-  Embedding model                     Converts text chunks and questions
-into vector representations.
+**1. PDF Loader**
 
-  ChromaDB                            Stores and searches document
-vectors.
+Extracts text from uploaded PDF documents and maintains page-related metadata.
 
-  Retriever                           Finds document chunks relevant to a
-user's question.
+**2. Text Splitter**
 
-  Gemini model                        Generates a response using the
-retrieved context.
-CustomTkinter GUI                   Provides the desktop experience for
-document interaction.
-Technology Stack
-  Technology                           Purpose
-  Python                               Core application language
-CustomTkinter                        Desktop graphical user interface
-LangChain                            Document-processing and RAG components
-Google Gemini API                    Language-model responses and question processing
-Hugging Face Sentence Transformers   Text embeddings
-all-MiniLM-L6-v2                   Embedding model used by the application
-ChromaDB                             Vector database for semantic retrieval
-PyPDF / pypdf                        PDF text extraction and document inspection
-python-dotenv                        Loading configuration from environment variables
-pytest                               Test framework
-Project Structure
-The following is a high-level view of the application. Individual files
-may vary as the project evolves.
+Divides extracted document text into smaller chunks to improve retrieval.
+
+**3. Embedding Model**
+
+Converts text into numerical vector representations using the `all-MiniLM-L6-v2` model.
+
+**4. Vector Database**
+
+ChromaDB stores document embeddings and enables semantic similarity searches.
+
+**5. Retriever**
+
+Finds document chunks that are relevant to the user's question.
+
+**6. Language Model**
+
+Google Gemini generates answers using the retrieved document context.
+
+**7. Graphical Interface**
+
+CustomTkinter provides the desktop interface through which users upload documents, interact with the chatbot, and explore document insights.
+
+---
+
+## 6. Project Structure
+
+```text
 SKIMMR/
 │
 ├── gui/
-│   └── app.py                 # Desktop application interface
+│   └── app.py
 │
 ├── src/
-│   ├── pdf_loader.py          # PDF text extraction
-│   ├── text_splitter.py       # Document chunking
-│   ├── embeddings.py          # Embedding model initialization
-│   ├── vector_store.py        # ChromaDB vector-store operations
-│   ├── rag_pipeline.py        # Retrieval and answer-generation workflow
-│   └── llm.py                 # Gemini model and prompt functions
+│   ├── pdf_loader.py
+│   ├── text_splitter.py
+│   ├── embeddings.py
+│   ├── vector_store.py
+│   ├── rag_pipeline.py
+│   └── llm.py
 │
-├── tests/                     # Automated tests, if included
+├── tests/
 │
-├── main.py                    # Application entry point
-├── requirements.txt           # Python dependencies
-├── .env                       # Local API configuration (not committed)
-├── .gitignore                 # Files excluded from Git
-└── README.md                  # Project documentation
-Requirements
-Before installing SKIMMR, make sure you have:
-- Python 3.10 or a compatible version supported by the installed
-  dependencies.
-- Git.
+├── main.py
+├── requirements.txt
+├── README.md
+├── .gitignore
+└── .env
+```
+
+### Directory Explanation
+
+| File / Directory | Description |
+|---|---|
+| `gui/` | Contains the desktop application interface. |
+| `app.py` | Implements the CustomTkinter application. |
+| `src/` | Contains the core application logic. |
+| `pdf_loader.py` | Handles PDF text extraction. |
+| `text_splitter.py` | Divides documents into chunks. |
+| `embeddings.py` | Initializes the embedding model. |
+| `vector_store.py` | Handles ChromaDB operations. |
+| `rag_pipeline.py` | Implements document retrieval and answer generation. |
+| `llm.py` | Handles Gemini model interaction and prompts. |
+| `main.py` | Application entry point. |
+| `requirements.txt` | Lists project dependencies. |
+| `.env` | Stores local API configuration. |
+| `.gitignore` | Specifies files excluded from Git. |
+
+---
+
+## 7. Installation and Setup
+
+### Prerequisites
+
+Before running SKIMMR, ensure that you have:
+
+- Python 3.10 or a compatible version supported by the dependencies.
+- Git installed.
 - A Google Gemini API key.
-- An internet connection for API access and the initial download of
-  the embedding model.
-- A Windows, macOS, or Linux environment capable of running the
-  required Python packages and Tkinter.
-Dependency compatibility can vary by Python version. If installation
-fails on a newer Python release, use a Python version supported by the
-relevant packages.
-Installation
-1. Clone the repository
+- An active internet connection for API access and initial model downloads.
+
+### Step 1: Clone the Repository
+
+```bash
 git clone https://github.com/div62/SKIMMR-AI-Document-Intelligence.git
+```
+
+Navigate to the project directory:
+
+```bash
 cd SKIMMR-AI-Document-Intelligence
-2. Create a virtual environment
-Windows PowerShell:
+```
+
+### Step 2: Create a Virtual Environment
+
+For Windows:
+
+```bash
 python -m venv .venv
-.venv\Scripts\Activate.ps1
-macOS / Linux:
+```
+
+Activate it:
+
+```bash
+.venv\Scripts\activate
+```
+
+For macOS/Linux:
+
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
-3. Install dependencies
-python -m pip install --upgrade pip
+```
+
+### Step 3: Install Dependencies
+
+```bash
 pip install -r requirements.txt
-Configuration
-SKIMMR requires a Gemini API key for language-model functionality.
-1. Create a file named .env in the project root.
-2. Add the following line:
+```
+
+### Step 4: Configure the API Key
+
+Create a `.env` file in the project root directory.
+
+Add the following configuration:
+
+```env
 GEMINI_API_KEY=your_gemini_api_key_here
-3. Replace the placeholder with your own API key.
-Keep the .env file private. It should be excluded from Git using
-.gitignore. Never commit API keys or paste them into public issues,
-screenshots, or source code.
-Run the Application
-From the project root, with the virtual environment activated, run:
+```
+
+Replace the placeholder with your own Gemini API key.
+
+**Security Warning:** Never upload your actual API key to GitHub. Ensure that `.env` is included in `.gitignore`.
+
+---
+
+## 8. Running the Application
+
+After completing the installation and configuration, execute:
+
+```bash
 python main.py
-If you are running the GUI module directly, the following command may
-also be used:
+```
+
+Alternatively, the GUI module can be launched using:
+
+```bash
 python -m gui.app
-The first run may take longer because the embedding model needs to be
-downloaded and initialized.
-Using SKIMMR
-A typical workflow looks like this:
-1. Launch the application.
-2. Open the Documents area.
-3. Add one or more text-based PDF files.
-4. Wait for document inspection and indexing to complete.
-5. Open Chat and enter a question about the uploaded material.
-6. Review the generated answer.
-7. Inspect the displayed source references to verify the supporting
-   passages.
-8. Use the Insights area for supported document-exploration tasks.
-9. Add or remove documents as needed and rebuild the index when
-   prompted.
-For best results, begin with a clear question that uses terminology
-found in the document. Always verify important information against the
-original PDF.
-Example Questions
-The following are examples of questions a user could ask, depending on
-the content of the uploaded PDF:
-- "What is the main topic of this document?"
-- "Explain the concept introduced in the second section."
-- "What are the key points about machine learning?"
-- "List the advantages mentioned in the document."
-- "What steps does the document recommend?"
-- "Generate frequently asked questions from the relevant material."
-These are example prompts, not claims that every PDF will contain
-answers to them.
-Limitations
-SKIMMR is an evolving project. The following considerations are
-important when using it:
-- PDF text extraction: The current PDF workflow is based on
-  extracting embedded text. Scanned PDFs and image-only pages may not
-  provide extractable text and may require OCR support.
-- Retrieval coverage: RAG answers are based on the chunks
-  retrieved for a question. A response may not represent every
-  relevant passage in a long document.
-- Whole-document summaries: A summary generated from retrieved
-  context may cover only selected parts of a PDF. Exhaustive,
-  whole-document summarisation requires a dedicated workflow that
-  processes all document chunks, potentially in batches.
-- Model output: AI-generated responses can be incomplete or
-  incorrect. Check important claims against the cited source passages
-  and original document.
-- API and network dependency: Gemini responses require a working
-  API key, network access, and service availability.
-- Session storage: The current vector-store setup creates a
-  separate collection for each index build and does not configure a
-  persistent Chroma storage directory. Unless persistence is added,
-  the index may need to be rebuilt after restarting the application.
-- Language and document quality: Extraction and retrieval quality
-  can vary with document formatting, language, tables, columns, and
-  unusual layouts.
-Future Improvements
-Potential future development areas include:
-- OCR support for scanned and image-only PDFs.
-- Persistent document indexing across application restarts.
-- More advanced whole-document summarisation.
-- Improved retrieval evaluation and relevance ranking.
-- Better handling of tables, multi-column layouts, and mixed-language
-  documents.
-- Exporting answers, summaries, and extracted insights.
-- Automated test coverage for PDF processing, retrieval, and GUI
-  workflows.
-- Improved document comparison across multiple PDFs.
-These are possible enhancements, not features that should be assumed to
-be present in the current release.
-Security and Privacy
-- Keep API keys in a local .env file.
-- Ensure .env, virtual environments, private documents, generated
-  databases, and other local-only files are excluded from Git where
-  appropriate.
-- Do not upload confidential or sensitive PDFs unless you are
-  authorised to do so.
-- Review the privacy and data-handling terms of any external AI
-  service used with the application.
-- Check the repository contents before every public push.
-Contributing
-Contributions, bug reports, and improvement suggestions are welcome.
+```
 
-For a contribution:
+The application will initialize its required components and open the SKIMMR desktop interface.
+
+**Note:** The first execution may take additional time because the embedding model needs to be downloaded and initialized.
+
+---
+
+## 9. How to Use SKIMMR
+
+1. Launch the SKIMMR application.
+2. Navigate to the Documents section.
+3. Upload one or more PDF documents.
+4. Wait for document inspection and processing to complete.
+5. Open the Chat section.
+6. Enter a question related to the uploaded documents.
+7. Review the AI-generated response.
+8. Inspect the source references to verify the retrieved information.
+9. Explore the Insights section to access available document-analysis shortcuts.
+10. Manage your uploaded documents whenever required.
+
+For better results, ask clear and specific questions related to the document content.
+
+---
+
+## 10. Example Questions
+
+Depending on the contents of the uploaded PDF, users can ask questions such as:
+
+- What is the main topic of this document?
+- Explain the concept discussed in this section.
+- What are the important points about machine learning?
+- List the advantages mentioned in the document.
+- What steps are recommended in the document?
+- Generate frequently asked questions from this material.
+- Identify the important topics covered in this PDF.
+
+These are example questions; the application can only provide document-grounded answers when relevant information is available.
+
+---
+
+## 11. Limitations
+
+SKIMMR is an evolving project, and the following limitations should be considered:
+
+**PDF Extraction:** The current workflow extracts embedded text. Scanned or image-only PDFs may require OCR support.
+
+**Retrieval Coverage:** Answers depend on the document chunks retrieved for a question. Some relevant information in a lengthy document may not be included in the retrieved context.
+
+**Whole-Document Summarisation:** Summaries generated from retrieved chunks may not cover every page. Exhaustive summarisation requires a dedicated pipeline that processes all document chunks.
+
+**AI-Generated Responses:** Language models can occasionally generate incomplete or inaccurate information. Important answers should always be verified against the original PDF.
+
+**Internet Dependency:** Gemini API functionality requires internet connectivity and a valid API key.
+
+**Session-Based Vector Storage:** The current vector-store implementation does not configure persistent storage. The document index may need to be rebuilt after restarting the application.
+
+---
+
+## 12. Future Improvements
+
+Potential enhancements for future versions include:
+
+- OCR support for scanned PDF documents.
+- Persistent document storage and indexing.
+- Advanced whole-document summarisation.
+- Improved retrieval accuracy and relevance ranking.
+- Better handling of tables and complex PDF layouts.
+- Document comparison across multiple PDFs.
+- Exporting summaries and answers.
+- More comprehensive automated testing.
+- Support for additional document formats.
+
+---
+
+## 13. Security and Privacy
+
+- Store API keys in local environment variables.
+- Never commit `.env` files or private credentials.
+- Keep virtual environments and unnecessary generated files out of the repository.
+- Avoid uploading confidential documents unless authorised.
+- Review the data-handling policies of external AI services before processing sensitive documents.
+
+---
+
+## 14. Contributing
+
+Contributions and suggestions are welcome.
+
+To contribute:
+
 1. Fork the repository.
-2. Create a feature branch.
-3. Make and test your changes.
-4. Commit your work with a descriptive message.
-5. Open a pull request explaining the change.
-License
-A license has not been specified in this repository documentation. Add a
-LICENSE file before presenting the project as open source, and choose
-a license whose terms you understand.
-Project Information
-Project: SKIMMR - AI-Powered Document Intelligence
-Category: Python Desktop Application | Generative AI |
-Retrieval-Augmented Generation
-Repository: div62/SKIMMR-AI-Document-Intelligence
+2. Create a new feature branch.
+3. Implement and test your changes.
+4. Commit your changes with a descriptive message.
+5. Submit a pull request explaining your contribution.
 
-Built as a practical project to explore document processing, semantic
-retrieval, vector databases, and LLM-powered applications.
+---
+
+## 15. License
+
+A license has not yet been specified for this project.
+
+If you intend to distribute SKIMMR as an open-source project, add an appropriate `LICENSE` file and make sure you understand its terms.
+
+---
+
+## Project Information
+
+**Project Name:** SKIMMR  
+**Project Type:** AI-Powered Document Intelligence System  
+**Domain:** Generative AI | Natural Language Processing | Retrieval-Augmented Generation  
+**Programming Language:** Python  
+**Repository:** `div62/SKIMMR-AI-Document-Intelligence`
+
+SKIMMR is a practical implementation of document processing, semantic search, vector databases, and LLM-powered question answering through a desktop application.
