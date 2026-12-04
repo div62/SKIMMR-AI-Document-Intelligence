@@ -1,11 +1,13 @@
 import os
 import queue
+import re
 import threading
 from datetime import datetime
 import tkinter as tk
 from tkinter import filedialog, messagebox
 import customtkinter as ctk
 from src.rag_pipeline import build_rag_pipeline, ask_question
+from src.vector_store import delete_vector_store
 try:
     from pypdf import PdfReader
 except ImportError:
@@ -40,6 +42,8 @@ INSIGHTS = [
     ("Extract action items", "Extract all action items, tasks, and next steps mentioned in the document."),
     ("Generate keywords", "List the important keywords in the document."),
 ]
+
+BROAD_PROMPTS = set(STARTERS) | {prompt for _, prompt in INSIGHTS}
 
 
 def plural(count, word):
@@ -97,6 +101,16 @@ def normalize_answer(payload):
     return answer, sources
 
 
+def clean_markdown(text):
+    text = re.sub(r"(?m)^[ \t]*#{1,6}[ \t]*", "", text)
+    text = re.sub(r"(?m)^[ \t]*[*-][ \t]+", "\u2022 ", text)
+    text = re.sub(r"\*\*(.+?)\*\*", r"\1", text)
+    text = re.sub(r"\*(?=\S)([^*\n]+?)(?<=\S)\*", r"\1", text)
+    text = re.sub(r"__(.+?)__", r"\1", text)
+    text = re.sub(r"`([^`]*)`", r"\1", text)
+    return text.strip()
+
+
 class SkimmrApp(ctk.CTk):
     def __init__(self):
         super().__init__()
@@ -116,6 +130,7 @@ class SkimmrApp(ctk.CTk):
         self.anim_token = 0
         self.font_size = FONT_SIZES["Medium"]
         self.current_page = None
+        self.broad_next = False
         self.build_shell()
         self.show_page("home")
         self.refresh_all()
@@ -429,7 +444,10 @@ class SkimmrApp(ctk.CTk):
                 d["status"] = "Ready"
             d["new"] = False
         if ok:
+            previous = self.vector_store
             self.vector_store = payload
+            if previous is not None and not self.pending:
+                delete_vector_store(previous)
         elif any(d["status"] == "Failed" for d in batch):
             messagebox.showerror("SKIMMR", "Some documents could not be processed. Check the Documents page for the reason.")
         self.refresh_all()
@@ -459,6 +477,7 @@ class SkimmrApp(ctk.CTk):
         self.show_page("chat")
         self.question_entry.delete(0, "end")
         self.question_entry.insert(0, prompt)
+        self.broad_next = prompt in BROAD_PROMPTS
         self.send_question()
 
     def no_docs_message(self):
@@ -469,6 +488,7 @@ class SkimmrApp(ctk.CTk):
         return "Upload a PDF first, then ask your question."
 
     def send_question(self):
+        broad, self.broad_next = self.broad_next, False
         question = self.question_entry.get().strip()
         if not question or self.pending:
             return
@@ -478,6 +498,7 @@ class SkimmrApp(ctk.CTk):
             self.refresh_history_menu()
             self.render_chat()
             return
+        history = [m for m in self.messages if m["role"] in ("user", "assistant")]
         self.question_entry.delete(0, "end")
         self.messages.append({"role": "user", "content": question})
         self.pending = True
@@ -487,7 +508,7 @@ class SkimmrApp(ctk.CTk):
         self.render_chat()
         self.after(400, lambda token=self.anim_token: self.animate_loading(token))
         store = self.vector_store
-        self.run_async(lambda: ask_question(store, question), self.on_answer)
+        self.run_async(lambda: ask_question(store, question, history, k=10 if broad else 3), self.on_answer)
 
     def on_answer(self, ok, payload):
         self.pending = False
@@ -594,7 +615,7 @@ class SkimmrApp(ctk.CTk):
         row.pack(fill="x", pady=(6, 14))
         page = ctk.CTkFrame(row, fg_color=PAGE, corner_radius=6)
         page.pack(anchor="w", fill="x", padx=(0, 80))
-        ctk.CTkLabel(page, text=message["content"], font=(SERIF, self.font_size), text_color=PAGE_INK, justify="left", anchor="w", wraplength=640).pack(anchor="w", padx=26, pady=(22, 14))
+        ctk.CTkLabel(page, text=clean_markdown(message["content"]), font=(SERIF, self.font_size), text_color=PAGE_INK, justify="left", anchor="w", wraplength=640).pack(anchor="w", padx=26, pady=(22, 14))
         sources = message.get("sources", [])
         if sources:
             ctk.CTkLabel(page, text="Sources", font=(SANS, 12, "bold"), text_color=PAGE_INK, anchor="w").pack(anchor="w", padx=26, pady=(0, 6))
@@ -603,7 +624,7 @@ class SkimmrApp(ctk.CTk):
         actions = ctk.CTkFrame(page, fg_color="transparent")
         actions.pack(anchor="w", padx=26, pady=(8, 18))
         copy_button = ctk.CTkButton(actions, text="Copy answer", width=120, height=30, corner_radius=8, fg_color=PAGE_INK, hover_color=RULE, text_color=PAGE, font=(SANS, 12))
-        copy_button.configure(command=lambda: self.copy_answer(message["content"], copy_button))
+        copy_button.configure(command=lambda: self.copy_answer(clean_markdown(message["content"]), copy_button))
         copy_button.pack(side="left")
 
     def draw_source(self, parent, source):

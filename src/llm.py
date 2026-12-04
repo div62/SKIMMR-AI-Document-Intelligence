@@ -1,4 +1,4 @@
-import os
+﻿import os
 from dotenv import load_dotenv
 from google import genai
 
@@ -14,10 +14,13 @@ def create_llm():
 def generate_answer(client, question, context):
     prompt = f"""
     You are SKIMMR, an intelligent document assistant.
-    Answer the user's question using ONLY the information
-    provided in the document context.
-    If the answer is not available in the context,
-    clearly say that the document does not contain the answer.
+    Use ONLY the information in the document context.
+    You may summarize, list, group, or write questions and answers
+    based on that context when the user asks for them.
+    The context may be only part of the document. If it looks
+    incomplete for the request, say so briefly.
+    Only say the document does not contain the answer when the
+    context has nothing relevant to the question.
     Document Context:
     {context}
     User Question:
